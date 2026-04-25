@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Credit Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f3ef;
+      --surface: #ffffff;
+      --border: #e2dfd8;
+      --text: #1a1916;
+      --muted: #7a7670;
+      --accent: #2a2a2a;
+      --green: #1a6b3c;
+      --green-bg: #e8f5ee;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --blue: #1d4ed8;
+      --blue-bg: #eff6ff;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1rem;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      padding: 2rem 0 1.5rem;
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+    .header p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Setup info box */
+    .info-box {
+      background: var(--blue-bg);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.25rem;
+      font-size: 13px;
+      color: #1e40af;
+      margin-bottom: 1rem;
+      line-height: 1.7;
+    }
+    .info-box strong { font-weight: 600; }
+    .info-box code {
+      font-family: 'DM Mono', monospace;
+      background: #dbeafe;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    /* Form fields */
+    .field { margin-bottom: 1.1rem; }
+    .field:last-child { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 7px;
+    }
+
+    input[type="text"],
+    input[type="date"] {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 15px;
+      font-family: 'DM Sans', sans-serif;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text);
+      transition: border-color 0.15s, background 0.15s;
+      -webkit-appearance: none;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #fff;
+    }
+    input::placeholder { color: #bbb; }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      margin-top: 0.25rem;
+    }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.15s;
+    }
+    .btn-secondary:hover { background: var(--bg); }
+
+    /* Status messages */
+    .status {
+      display: none;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 1rem;
+    }
+    .status.success { display: block; background: var(--green-bg); color: var(--green); border: 1px solid #a7f3d0; }
+    .status.error   { display: block; background: var(--red-bg);   color: var(--red);   border: 1px solid #fecaca; }
+    .status.loading { display: block; background: var(--blue-bg);  color: var(--blue);  border: 1px solid #bfdbfe; }
+
+    /* Connected badge */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green-bg);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+    }
+    .badge-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    /* Records */
+    .records-header {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 10px;
+    }
+
+    .rec {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      animation: slideIn 0.2s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .rec-store { font-size: 14px; font-weight: 600; color: var(--text); }
+    .rec-person { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .rec-dates { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .rec-tag {
+      font-size: 11px;
+      font-family: 'DM Mono', monospace;
+      background: var(--bg);
+      color: var(--muted);
+      padding: 3px 9px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+    }
+
+    /* Script section */
+    .script-box {
+      background: #1a1916;
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      overflow-x: auto;
+      margin-top: 0.75rem;
+    }
+    .script-box pre {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: #c8c4bb;
+      white-space: pre;
+      line-height: 1.6;
+    }
+    .script-box .kw  { color: #f0a3ff; }
+    .script-box .fn  { color: #79c0ff; }
+    .script-box .str { color: #aff5b4; }
+    .script-box .cm  { color: #6e7681; }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    details summary {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 8px 0;
+      list-style: none;
+    }
+    details summary::before { content: '▸ '; }
+    details[open] summary::before { content: '▾ '; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <h1>Credit Tracker</h1>
+    <p>Customer credit management — saves to Google Sheet</p>
+  </div>
+
+  <!-- STEP 1: Sheet setup -->
+  <div id="setup-area">
+    <div class="info-box">
+      <strong>One-time Google Sheet setup</strong><br/>
+      1. Create a Google Sheet, click <strong>Extensions → Apps Script</strong><br/>
+      2. Paste the Apps Script code below, deploy as <strong>Web App (Anyone)</strong><br/>
+      3. Copy the Web App URL and paste it here
+    </div>
+
+    <details>
+      <summary>Show Apps Script code to paste</summary>
+      <div class="script-box">
+        <pre><span class="kw">function</span> <span class="fn">doPost</span>(e) {
+  <span class="kw">var</span> sheet = SpreadsheetApp
+    .getActiveSpreadsheet()
+    .getActiveSheet();
+
+  <span class="cm">// Add headers on first run</span>
+  <span class="kw">if</span> (sheet.getLastRow() === <span class="str">0</span>) {
+    sheet.appendRow([
+      <span class="str">"Store Name"</span>, <span class="str">"Person Name"</span>,
+      <span class="str">"Contact Number"</span>, <span class="str">"Product Name"</span>,
+      <span class="str">"Quantity"</span>, <span class="str">"Date Given"</span>,
+      <span class="str">"Due Date"</span>, <span class="str">"Timestamp"</span>
+    ]);
+  }
+
+  <span class="kw">var</span> data = JSON.parse(e.postData.contents);
+  sheet.appendRow(data.values);
+
+  <span class="kw">return</span> ContentService
+    .createTextOutput(<span class="str">"OK"</span>)
+    .setMimeType(ContentService.MimeType.TEXT);
+}
+
+<span class="cm">// Allow CORS preflight</span>
+<span class="kw">function</span> <span class="fn">doGet</span>(e) {
+  <span class="kw">return</span> ContentService
+    .createTextOutput(<span class="str">"OK"</span>);
+}</pre>
+      </div>
+    </details>
+
+    <div class="card" style="margin-top: 1rem;">
+      <div class="field">
+        <label>Apps Script Web App URL</label>
+        <input type="text" id="script-url-input"
+          placeholder="https://script.google.com/macros/s/AKfy.../exec" />
+      </div>
+      <button class="btn-primary" onclick="connectScript()">Connect</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Entry form -->
+  <div id="main-area" style="display:none;">
+    <div class="badge"><div class="badge-dot"></div> Google Sheet connected</div>
+
+    <div id="status" class="status"></div>
+
+    <div class="card">
+      <div class="field">
+        <label>Store Name</label>
+        <input type="text" id="store" placeholder="e.g. Sharma General Store" />
+      </div>
+      <div class="field">
+        <label>Person Name</label>
+        <input type="text" id="person" placeholder="e.g. Raj Sharma" />
+      </div>
+      <div class="field">
+        <label>Contact Number</label>
+        <input type="text" id="contact" placeholder="e.g. 9876543210" inputmode="numeric" />
+      </div>
+      <div class="field">
+        <label>Product Name</label>
+        <input type="text" id="product" placeholder="e.g. Cement Bag, Pipe, etc." />
+      </div>
+      <div class="field">
+        <label>Quantity</label>
+        <input type="text" id="quantity" placeholder="e.g. 10 bags, 5 pcs" />
+      </div>
+      <div class="field">
+        <label>Date Product Given</label>
+        <input type="date" id="date-given" />
+      </div>
+      <div class="field">
+        <label>Due / Completion Date</label>
+        <input type="date" id="date-completion" />
+      </div>
+      <button class="btn-primary" id="submit-btn" onclick="submitEntry()">Save to Google Sheet</button>
+      <button class="btn-secondary" onclick="resetSetup()">Change Web App URL</button>
+    </div>
+
+    <div id="records-wrap" style="display:none; margin-top: 0.5rem;">
+      <div class="records-header">Recent entries (this session)</div>
+      <div id="records-list"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let scriptUrl = '';
+  let localRecords = [];
+
+  // Restore saved URL
+  const saved = localStorage.getItem('gcredit_script_url');
+  if (saved) {
+    scriptUrl = saved;
+    showMainArea();
+  }
+
+  document.getElementById('date-given').value = todayStr();
+
+  function todayStr() {
+    return new Date().toISOString().split('T')[0];
+  }
+
+  function connectScript() {
+    const val = document.getElementById('script-url-input').value.trim();
+    if (!val || !val.startsWith('https://')) {
+      alert('Please enter a valid Web App URL starting with https://');
+      return;
+    }
+    scriptUrl = val;
+    localStorage.setItem('gcredit_script_url', val);
+    showMainArea();
+  }
+
+  function showMainArea() {
+    document.getElementById('setup-area').style.display = 'none';
+    document.getElementById('main-area').style.display = 'block';
+  }
+
+  function resetSetup() {
+    localStorage.removeItem('gcredit_script_url');
+    scriptUrl = '';
+    document.getElementById('setup-area').style.display = 'block';
+    document.getElementById('main-area').style.display = 'none';
+  }
+
+  function showStatus(msg, type) {
+    const el = document.getElementById('status');
+    el.textContent = msg;
+    el.className = 'status ' + type;
+    if (type === 'success') {
+      setTimeout(() => { el.className = 'status'; el.style.display = 'none'; }, 3500);
+    }
+  }
+
+  async function submitEntry() {
+    const store   = document.getElementById('store').value.trim();
+    const person  = document.getElementById('person').value.trim();
+    const contact = document.getElementById('contact').value.trim();
+    const product = document.getElementById('product').value.trim();
+    const qty     = document.getElementById('quantity').value.trim();
+    const dg      = document.getElementById('date-given').value;
+    const dc      = document.getElementById('date-completion').value;
+
+    if (!store || !person || !contact || !product || !qty || !dg || !dc) {
+      showStatus('Please fill in all fields.', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    showStatus('Saving to Google Sheet…', 'loading');
+
+    const timestamp = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+    const values = [store, person, contact, product, qty, dg, dc, timestamp];
+
+    try {
+      await fetch(scriptUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ values })
+      });
+
+      showStatus('✓ Saved to Google Sheet!', 'success');
+      addLocal(store, person, contact, product, qty, dg, dc);
+      document.getElementById('store').value = '';
+      document.getElementById('person').value = '';
+      document.getElementById('contact').value = '';
+      document.getElementById('product').value = '';
+      document.getElementById('quantity').value = '';
+      document.getElementById('date-given').value = todayStr();
+      document.getElementById('date-completion').value = '';
+
+    } catch (err) {
+      showStatus('Network error: Make sure you are connected to the internet and the Web App URL is correct.', 'error');
+      console.error(err);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function addLocal(store, person, contact, product, qty, dg, dc) {
+    localRecords.unshift({ store, person, contact, product, qty, dg, dc });
+    renderRecords();
+  }
+
+  function renderRecords() {
+    if (!localRecords.length) return;
+    document.getElementById('records-wrap').style.display = 'block';
+    document.getElementById('records-list').innerHTML = localRecords.slice(0, 10).map(r => `
+      <div class="rec">
+        <div class="rec-store">${r.store}</div>
+        <div class="rec-person">${r.person} &nbsp;·&nbsp; ${r.contact}</div>
+        <div class="rec-person" style="margin-top:3px;">${r.product} &nbsp;·&nbsp; Qty: ${r.qty}</div>
+        <div class="rec-dates">
+          <span class="rec-tag">Given: ${r.dg}</span>
+          <span class="rec-tag">Due: ${r.dc}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+</script>
+</body>
+</html>
